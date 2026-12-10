@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2196F3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="بازی موقعیت‌محور - به مکان‌ها برو و امتیاز جمع کن!">
+    
+    <title>بازی موقعیت‌محور</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <i class="fas fa-map-marked-alt fa-3x"></i>
+            <h2>در حال بارگذاری...</h2>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app-container" style="display: none;">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-map-marked-alt"></i>
+                    بازی موقعیت
+                </h1>
+                <div class="points-display">
+                    <i class="fas fa-star"></i>
+                    <span id="headerPoints">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Content -->
+        <main class="main-content">
+            
+            <!-- Map Tab -->
+            <div id="mapTab" class="tab-content active">
+                <div id="map"></div>
+                
+                <!-- Floating Info Card -->
+                <div id="nearestLocationCard" class="floating-card" style="display: none;">
+                    <div class="card-header">
+                        <i class="fas fa-location-arrow"></i>
+                        <span>نزدیک‌ترین موقعیت</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 id="nearestName"></h3>
+                        <p id="nearestDesc"></p>
+                        <div class="card-footer">
+                            <span class="distance" id="nearestDistance"></span>
+                            <span class="points">
+                                <i class="fas fa-star"></i>
+                                <span id="nearestPoints"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Locations Tab -->
+            <div id="locationsTab" class="tab-content">
+                <div class="locations-list" id="locationsList"></div>
+            </div>
+
+            <!-- Shop Tab -->
+            <div id="shopTab" class="tab-content">
+                <div class="shop-header">
+                    <div class="user-points-card">
+                        <span class="label">امتیاز شما</span>
+                        <div class="points-value">
+                            <i class="fas fa-star"></i>
+                            <span id="shopPoints">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="shop-grid" id="shopGrid"></div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-content">
+                <div class="profile-container">
+                    <div class="profile-header">
+                        <i class="fas fa-user-circle fa-5x"></i>
+                        <h2>بازیکن</h2>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <i class="fas fa-star"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">امتیاز کل</span>
+                                <span class="stat-value" id="profilePoints">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-map-pin"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">موقعیت‌های تکمیل شده</span>
+                                <span class="stat-value" id="completedLocations">0 از 0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-shopping-cart"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">آیتم‌های خریداری شده</span>
+                                <span class="stat-value" id="purchasedItems">0 از 0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-card">
+                            <span class="progress-label">پیشرفت کلی</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">0%</span>
+                        </div>
+                    </div>
+                    
+                    <button class="reset-button" id="resetButton">
+                        <i class="fas fa-redo"></i>
+                        ریست کردن پیشرفت
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-tab="mapTab">
+                <i class="fas fa-map"></i>
+                <span>نقشه</span>
+            </button>
+            <button class="nav-item" data-tab="locationsTab">
+                <i class="fas fa-list"></i>
+                <span>موقعیت‌ها</span>
+            </button>
+            <button class="nav-item" data-tab="shopTab">
+                <i class="fas fa-shopping-cart"></i>
+                <span>فروشگاه</span>
+            </button>
+            <button class="nav-item" data-tab="profileTab">
+                <i class="fas fa-user"></i>
+                <span>پروفایل</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success">
+            <i class="fas fa-check-circle fa-4x"></i>
+            <h2>تبریک! 🎉</h2>
+            <p id="successMessage"></p>
+            <button class="modal-button" id="closeSuccess">عالیه!</button>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchaseModal" class="modal">
+        <div class="modal-content">
+            <h2 id="purchaseTitle">خرید</h2>
+            <p id="purchaseMessage"></p>
+            <button class="modal-button" id="closePurchase">باشه</button>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content warning">
+            <i class="fas fa-exclamation-triangle fa-3x"></i>
+            <h2>ریست پیشرفت</h2>
+            <p>آیا مطمئن هستید؟ تمام امتیازات و پیشرفت شما حذف خواهد شد.</p>
+            <div class="modal-actions">
+                <button class="modal-button danger" id="confirmReset">ریست</button>
+                <button class="modal-button" id="cancelReset">لغو</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="install-prompt" style="display: none;">
+        <div class="install-content">
+            <i class="fas fa-download"></i>
+            <div class="install-text">
+                <strong>نصب برنامه</strong>
+                <span>برای دسترسی آسان‌تر، برنامه را نصب کنید</span>
+            </div>
+            <button id="installButton" class="install-button">نصب</button>
+            <button id="dismissInstall" class="dismiss-button">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
